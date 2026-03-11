@@ -1,11 +1,22 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
+import segno  # Nova biblioteca para o QR Code
+from io import BytesIO
 
 # Para rodar este código: streamlit run app_biofisica.py
 
 # Configuração de Layout Dashboard
 st.set_page_config(page_title="BioFísica Dashboard", page_icon="📈", layout="wide")
+
+
+# Função para gerar o QR Code em formato de imagem para o Streamlit
+def gerar_qr_code(url):
+    qr = segno.make_qr(url)
+    buffer = BytesIO()
+    qr.save(buffer, kind='png', scale=10)
+    return buffer.getvalue()
+
 
 if 'calculado' not in st.session_state:
     st.session_state.calculado = False
@@ -36,6 +47,13 @@ with st.sidebar:
             st.error("Por favor, preencha Peso e Altura!")
 
     st.button("♻️ Reiniciar Sistema", on_click=resetar)
+
+    # --- NOVO BLOCO: GERADOR DE QR CODE ---
+    st.markdown("---")
+    st.subheader("📲 Compartilhar App")
+    url_app = "https://biofisica-energia-imc.streamlit.app"
+    imagem_qr = gerar_qr_code(url_app)
+    st.image(imagem_qr, caption="Aponte a câmera para acessar em outro dispositivo")
 
 if st.session_state.calculado:
     # --- LÓGICA DE FÍSICA ---
@@ -111,7 +129,7 @@ if st.session_state.calculado:
     with c_med2:
         st.info(f"Dimensão do trajeto: **{dist_total_local:.2f} metros**.")
 
-    # --- BLOCO TMB (REINSERIDO) ---
+    # --- BLOCO TMB ---
     st.markdown("---")
     with st.expander("🔋 O que é a Taxa Metabólica Basal (TMB)? Clique para entender"):
         st.markdown(f"""
